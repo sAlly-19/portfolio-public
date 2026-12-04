@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --c-paper: 245 239 230;
+  --c-latte: 250 246 240;
+  --c-oat: 230 216 197;
+  --c-espresso: 30 19 12;
+  --c-caramel: 200 109 45;
+  --c-terracotta: 217 119 36;
+  --c-shadow: 30 19 12;
+  --c-scrim: 30 19 12;
+}
+
+.dark {
+  color-scheme: dark;
+  --c-paper: 22 16 10;
+  --c-latte: 38 26 17;
+  --c-oat: 52 36 22;
+  --c-espresso: 245 239 230;
+  --c-caramel: 210 120 52;
+  --c-terracotta: 224 128 44;
+  --c-shadow: 200 109 45;
+  --c-scrim: 8 5 3;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scrollbar-color: rgb(var(--c-caramel)) rgb(var(--c-paper));
+}
+
+html.motion-off {
+  scroll-behavior: auto;
+}
+
+body {
+  @apply bg-paper text-espresso font-grotesk antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  caret-color: rgb(var(--c-caramel));
+}
+
+::selection {
+  background: rgb(var(--c-caramel));
+  color: #f5efe6;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--c-paper));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-espresso));
+  border: 3px solid rgb(var(--c-paper));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--c-caramel));
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--c-caramel));
+  outline-offset: 3px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Brutalist modal scrim — theme-aware (no cold black). */
+.scrim {
+  background-color: rgb(var(--c-scrim) / 0.7);
+}
+
+/* Continuous film-strip ticker. Pauses when the pointer or keyboard rests on it. */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Theme toggle wipes from the button instead of cross-fading the whole page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-wipe 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes theme-wipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  }
+}
+
+/* Motion off: kill CSS-driven movement; Motion components fall back in React. */
+html.motion-off .marquee-track {
+  animation: none;
+}
+
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
