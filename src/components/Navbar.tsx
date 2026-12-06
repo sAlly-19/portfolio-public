@@ -12,7 +12,7 @@ export function Navbar() {
       initial={enabled ? { y: -24, opacity: 0 } : false}
       animate={{ y: 0, opacity: 1 }}
       transition={springSnap}
-      className="sticky top-0 z-40 border-b-4 border-espresso bg-paper/90 backdrop-blur"
+      className="sticky top-0 z-40 border-b-4 border-espresso bg-paper"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <motion.a

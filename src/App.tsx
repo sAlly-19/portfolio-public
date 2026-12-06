@@ -28,7 +28,7 @@ const BASE_TICKER = [
 ];
 
 export default function App() {
-  const { projects, loading, error } = useProjects();
+  const { projects, loading, error, reload } = useProjects();
   const [selected, setSelected] = useState<Project | null>(null);
   const closeModal = useCallback(() => setSelected(null), []);
 
@@ -61,7 +61,7 @@ export default function App() {
               <IndexHeader count={projects.length} />
 
               {loading && <LoadingState />}
-              {error && <ErrorState message={error} />}
+              {error && <ErrorState message={error} onRetry={reload} />}
               {!loading && !error && projects.length === 0 && (
                 <p className="border-4 border-espresso bg-latte p-6 font-mono text-sm uppercase">
                   Sem projetos para servir por agora.

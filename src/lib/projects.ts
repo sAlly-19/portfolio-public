@@ -1,5 +1,4 @@
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "./firebase";
+import { isDemoMode } from "./config";
 import { log } from "./logger";
 import type { Project } from "../types";
 
@@ -20,9 +19,9 @@ const DEMO_PROJECTS: Project[] = [
     repoUrl: "https://github.com/sAlly-19/espresso-ui",
     defaultBranch: "main",
     images: [
-      "https://picsum.photos/seed/espresso1/1200/675",
-      "https://picsum.photos/seed/espresso2/1200/675",
-      "https://picsum.photos/seed/espresso3/1200/675",
+      "https://picsum.photos/id/0/1200/675",
+      "https://picsum.photos/id/180/1200/675",
+      "https://picsum.photos/id/2/1200/675",
     ],
     featured: true,
     order: 0,
@@ -43,8 +42,8 @@ const DEMO_PROJECTS: Project[] = [
     repoUrl: "https://github.com/sAlly-19/roaster",
     defaultBranch: "main",
     images: [
-      "https://picsum.photos/seed/roaster1/1200/675",
-      "https://picsum.photos/seed/roaster2/1200/675",
+      "https://picsum.photos/id/431/1200/675",
+      "https://picsum.photos/id/60/1200/675",
     ],
     featured: false,
     order: 1,
@@ -64,7 +63,7 @@ const DEMO_PROJECTS: Project[] = [
     homepage: "",
     repoUrl: "https://github.com/sAlly-19/latte-charts",
     defaultBranch: "main",
-    images: ["https://picsum.photos/seed/latte1/1200/675"],
+    images: ["https://picsum.photos/id/201/1200/675"],
     featured: false,
     order: 2,
     createdAt: 0,
@@ -77,34 +76,84 @@ const DEMO_PROJECTS: Project[] = [
  * `order`. Sorting client-side avoids requiring a composite Firestore index.
  */
 export async function fetchProjects(): Promise<Project[]> {
-  if (!import.meta.env.VITE_FIREBASE_PROJECT_ID) {
+  if (isDemoMode) {
     log("INFO", "projects", "fetchProjects", {
       status: "demo",
-      message: "No Firebase config — returning demo data",
+      message: "Demo mode — returning sample data",
     });
     return DEMO_PROJECTS;
   }
 
+  const started = performance.now();
   try {
-    const snap = await getDocs(collection(db, "projects"));
-    const list: Project[] = snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<Project, "id">),
-    }));
+    const { collection, getDocs } = await import("firebase/firestore");
+    const { getDb } = await import("./firebase");
+    const snap = await getDocs(collection(getDb(), "projects"));
+    const list = snap.docs.map((document) =>
+      normalizeProject(
+        document.id,
+        document.data() as Record<string, unknown>,
+      ),
+    );
     list.sort(
       (a, b) =>
         Number(b.featured) - Number(a.featured) || a.order - b.order,
     );
     log("INFO", "projects", "fetchProjects", {
       status: "success",
+      durationMs: Math.round(performance.now() - started),
       message: `Loaded ${list.length} projects`,
     });
     return list;
   } catch (err) {
     log("ERROR", "projects", "fetchProjects", {
       status: "failure",
+      durationMs: Math.round(performance.now() - started),
       message: String((err as Error)?.message ?? err),
     });
     throw err;
   }
+}
+
+function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asNumber(value: unknown, fallback = 0): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : fallback;
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+/** Tolerate missing or malformed Firestore fields without crashing the page. */
+function normalizeProject(
+  id: string,
+  raw: Record<string, unknown>,
+): Project {
+  const repoFullName = asString(raw.repoFullName);
+  const description = asString(raw.description);
+  return {
+    id,
+    repoFullName,
+    name: asString(raw.name, repoFullName || "Sem título"),
+    description,
+    githubDescription: asString(raw.githubDescription, description),
+    topics: asStringArray(raw.topics),
+    language: asString(raw.language),
+    stars: asNumber(raw.stars),
+    homepage: asString(raw.homepage),
+    repoUrl: asString(raw.repoUrl),
+    defaultBranch: asString(raw.defaultBranch, "main"),
+    images: asStringArray(raw.images),
+    featured: raw.featured === true,
+    order: asNumber(raw.order),
+    createdAt: asNumber(raw.createdAt),
+    updatedAt: asNumber(raw.updatedAt),
+  };
 }

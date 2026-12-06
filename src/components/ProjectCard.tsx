@@ -57,9 +57,7 @@ export function ProjectCard({
       whileHover={enabled ? "hover" : undefined}
       whileTap={enabled ? { scale: 0.99 } : undefined}
       style={{ rotateX, rotateY, transformPerspective: 1100 }}
-      className={`group block w-full overflow-hidden border-4 border-espresso bg-latte text-left shadow-hard focus:outline-none focus-visible:ring-4 focus-visible:ring-caramel ${
-        enabled ? "transition-shadow duration-300 hover:shadow-none" : ""
-      }`}
+      className="group block w-full overflow-hidden border-4 border-espresso bg-latte text-left shadow-hard focus:outline-none focus-visible:ring-4 focus-visible:ring-caramel"
     >
       <motion.div variants={innerVariants} className="h-full">
         <motion.div
@@ -80,11 +78,6 @@ export function ProjectCard({
               Sem imagem
             </div>
           )}
-
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/30 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          />
 
           {project.featured && (
             <span className="absolute left-0 top-0 flex items-center gap-1.5 bg-terracotta px-3 py-1 font-mono text-xs font-bold uppercase text-ink">

@@ -10,7 +10,8 @@ export type IconName =
   | "sun"
   | "moon"
   | "motion"
-  | "external";
+  | "external"
+  | "refresh";
 
 const paths: Record<IconName, ReactNode> = {
   "arrow-up": <path d="M12 20V4M5 11l7-7 7 7" />,
@@ -34,6 +35,7 @@ const paths: Record<IconName, ReactNode> = {
   moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5z" />,
   motion: <path d="M2 12h4l3-7 4 14 3-7h6" />,
   external: <path d="M14 4h6v6M20 4l-9 9M19 13v6H5V5h6" />,
+  refresh: <path d="M20 6v5h-5M4 18v-5h5M5.5 9a7 7 0 0111.9-3L20 9M18.5 15a7 7 0 01-11.9 3L4 15" />,
 };
 
 export function Icon({
